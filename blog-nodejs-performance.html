@@ -1,0 +1,1394 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Node.js性能优化实战指南 - CodeGeek</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'primary': '#6366f1',
+                        'secondary': '#8b5cf6',
+                        'accent': '#06b6d4',
+                        'dark-bg': '#0f172a',
+                        'dark-surface': '#1e293b',
+                        'dark-card': '#334155'
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-core.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+    <style>
+        .glass {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .code-block {
+            background: #1e293b;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+        
+        .copy-button {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            background: rgba(99, 102, 241, 0.8);
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .copy-button:hover {
+            background: rgba(99, 102, 241, 1);
+            transform: scale(1.05);
+        }
+        
+        .article-content h2 {
+            font-size: 1.875rem;
+            font-weight: 700;
+            margin: 2rem 0 1rem 0;
+            color: #10b981;
+        }
+        
+        .article-content h3 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin: 1.5rem 0 0.75rem 0;
+            color: #34d399;
+        }
+        
+        .article-content p {
+            margin: 1rem 0;
+            line-height: 1.7;
+            color: #cbd5e1;
+        }
+        
+        .article-content ul {
+            margin: 1rem 0;
+            padding-left: 1.5rem;
+        }
+        
+        .article-content li {
+            margin: 0.5rem 0;
+            color: #cbd5e1;
+        }
+        
+        .article-content blockquote {
+            border-left: 4px solid #10b981;
+            padding: 1rem 1.5rem;
+            margin: 1.5rem 0;
+            background: rgba(16, 185, 129, 0.1);
+            border-radius: 0 8px 8px 0;
+        }
+        
+        .progress-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 3px;
+            background: linear-gradient(to right, #10b981, #34d399);
+            z-index: 1000;
+            transform-origin: left;
+            transform: scaleX(0);
+            transition: transform 0.3s ease;
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-dark-bg via-slate-900 to-dark-bg text-white">
+    <!-- Progress Bar -->
+    <div class="progress-bar" id="progress-bar"></div>
+    
+    <!-- Navigation -->
+    <nav class="fixed top-0 w-full z-50 glass">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center py-4">
+                <div class="flex items-center space-x-4">
+                    <a href="index.html" class="text-2xl font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
+                        <i class="fas fa-code mr-2"></i>CodeGeek
+                    </a>
+                </div>
+                <div class="hidden md:flex items-center space-x-8">
+                    <a href="index.html" class="hover:text-primary transition-colors duration-300">首页</a>
+                    <a href="index.html#about" class="hover:text-primary transition-colors duration-300">关于</a>
+                    <a href="index.html#blog" class="hover:text-primary transition-colors duration-300">博客</a>
+                    <a href="index.html#projects" class="hover:text-primary transition-colors duration-300">项目</a>
+                    <a href="index.html#contact" class="hover:text-primary transition-colors duration-300">联系</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Article Header -->
+    <header class="pt-24 pb-12 bg-gradient-to-r from-green-500/20 to-blue-600/20">
+        <div class="max-w-4xl mx-auto px-4">
+            <div class="text-center">
+                <div class="inline-flex items-center bg-green-500/20 text-green-400 px-4 py-2 rounded-full text-sm font-semibold mb-6">
+                    <i class="fab fa-node-js mr-2"></i>
+                    Node.js
+                </div>
+                <h1 class="text-4xl md:text-5xl font-bold mb-6 bg-gradient-to-r from-white to-gray-300 bg-clip-text text-transparent">
+                    Node.js性能优化实战指南
+                </h1>
+                <div class="flex flex-wrap justify-center items-center gap-6 text-gray-400">
+                    <div class="flex items-center">
+                        <i class="far fa-calendar mr-2"></i>
+                        <span>2024年9月18日</span>
+                    </div>
+                    <div class="flex items-center">
+                        <i class="far fa-clock mr-2"></i>
+                        <span>12分钟阅读</span>
+                    </div>
+                    <div class="flex items-center">
+                        <i class="fas fa-user mr-2"></i>
+                        <span>CodeGeek</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="max-w-7xl mx-auto px-4 py-12 grid lg:grid-cols-4 gap-8">
+        <!-- Table of Contents -->
+        <aside class="lg:col-span-1">
+            <div class="glass rounded-xl p-6 sticky top-24">
+                <h3 class="text-lg font-semibold mb-4 text-green-400">
+                    <i class="fas fa-list mr-2"></i>目录
+                </h3>
+                <nav class="space-y-2">
+                    <a href="#introduction" class="toc-link">性能优化概述</a>
+                    <a href="#profiling" class="toc-link">性能分析工具</a>
+                    <a href="#event-loop" class="toc-link">事件循环优化</a>
+                    <a href="#memory" class="toc-link">内存管理</a>
+                    <a href="#database" class="toc-link">数据库优化</a>
+                    <a href="#caching" class="toc-link">缓存策略</a>
+                    <a href="#clustering" class="toc-link">集群与负载均衡</a>
+                    <a href="#monitoring" class="toc-link">监控与调试</a>
+                </nav>
+            </div>
+        </aside>
+
+        <!-- Main Article -->
+        <main class="lg:col-span-3">
+            <article class="glass rounded-xl p-8 article-content">
+                <section id="introduction">
+                    <h2>Node.js性能优化概述</h2>
+                    <p>
+                        Node.js以其出色的性能和高并发处理能力而闻名，但在实际生产环境中，
+                        我们仍然需要对应用进行细致的优化以应对大规模的用户访问和复杂的业务逻辑。
+                    </p>
+                    
+                    <blockquote>
+                        <p class="text-gray-300 italic">
+                            "过早的优化是万恶之源，但合适的优化是必要的。" — Donald Knuth
+                        </p>
+                    </blockquote>
+                    
+                    <p>
+                        性能优化是一个系统性的工程，涉及多个层面：
+                    </p>
+                    
+                    <ul class="list-disc">
+                        <li>应用层面：代码结构、算法优化</li>
+                        <li>运行时层面：事件循环、内存管理</li>
+                        <li>系统层面：数据库、缓存、网络</li>
+                        <li>架构层面：集群、负载均衡、微服务</li>
+                    </ul>
+                </section>
+
+                <section id="profiling" class="mt-12">
+                    <h2>性能分析工具</h2>
+                    <p>
+                        在进行性能优化之前，我们需要准确识别性能瓶颈。Node.js提供了多种强大的性能分析工具。
+                    </p>
+                    
+                    <h3>1. 内置性能工具</h3>
+                    <div class="code-block relative mt-6">
+                        <button onclick="copyCode(this)" class="copy-button">
+                            <i class="fas fa-copy mr-2"></i>复制代码
+                        </button>
+                        <pre><code class="language-javascript">// 使用 console.time 测量代码执行时间
+console.time('database-query');
+await db.query('SELECT * FROM users');
+console.timeEnd('database-query');
+
+// 使用 performance API 进行更精确的性能测量
+const { performance, PerformanceObserver } = require('perf_hooks');
+
+const obs = new PerformanceObserver((list) => {
+  list.getEntries().forEach((entry) => {
+    console.log(`${entry.name}: ${entry.duration}ms`);
+  });
+});
+obs.observe({ entryTypes: ['measure'] });
+
+performance.mark('start-operation');
+// 执行一些操作...
+await someAsyncOperation();
+performance.mark('end-operation');
+performance.measure('operation-duration', 'start-operation', 'end-operation');</code></pre>
+                    </div>
+                    
+                    <h3>2. Node.js内置分析器</h3>
+                    <div class="code-block relative mt-6">
+                        <button onclick="copyCode(this)" class="copy-button">
+                            <i class="fas fa-copy mr-2"></i>复制代码
+                        </button>
+                        <pre><code class="language-bash"># 使用内置分析器启动应用
+node --prof app.js
+
+# 生成分析报告
+node --prof-process isolate-*.log > processed.txt
+
+# 启用检查器进行调试
+node --inspect app.js
+
+# 内存使用分析
+node --trace-gc app.js</code></pre>
+                    </div>
+                    
+                    <h3>3. 第三方性能监控工具</h3>
+                    <div class="code-block relative mt-6">
+                        <button onclick="copyCode(this)" class="copy-button">
+                            <i class="fas fa-copy mr-2"></i>复制代码
+                        </button>
+                        <pre><code class="language-javascript">// 使用clinic.js进行全面的性能分析
+const clinic = require('@nearform/clinic');
+
+// CPU分析
+// clinic doctor -- node app.js
+
+// 内存泄漏检测
+// clinic heapdump -- node app.js
+
+// 事件循环监控
+// clinic bubbleprof -- node app.js
+
+// 自定义性能监控中间件
+const performanceMiddleware = (req, res, next) => {
+  const startTime = Date.now();
+  
+  res.on('finish', () => {
+    const duration = Date.now() - startTime;
+    console.log(`${req.method} ${req.path} - ${duration}ms`);
+    
+    // 记录慢请求
+    if (duration > 1000) {
+      console.warn(`Slow request detected: ${req.path} took ${duration}ms`);
+    }
+  });
+  
+  next();
+};</code></pre>
+                    </div>
+                </section>
+
+                <section id="event-loop" class="mt-12">
+                    <h2>事件循环优化</h2>
+                    <p>
+                        Node.js的事件循环是其高性能的核心。理解并优化事件循环的使用是提升性能的关键。
+                    </p>
+                    
+                    <h3>避免阻塞事件循环</h3>
+                    <div class="code-block relative mt-6">
+                        <button onclick="copyCode(this)" class="copy-button">
+                            <i class="fas fa-copy mr-2"></i>复制代码
+                        </button>
+                        <pre><code class="language-javascript">// ❌ 错误：同步操作阻塞事件循环
+const fs = require('fs');
+
+app.get('/bad-endpoint', (req, res) => {
+  // 这会阻塞事件循环
+  const data = fs.readFileSync('large-file.txt', 'utf8');
+  res.json({ data });
+});
+
+// ✅ 正确：使用异步操作
+app.get('/good-endpoint', async (req, res) => {
+  try {
+    const data = await fs.promises.readFile('large-file.txt', 'utf8');
+    res.json({ data });
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// ✅ 将CPU密集型任务拆分为小块
+function processLargeArray(array, batchSize = 1000) {
+  return new Promise((resolve) => {
+    let index = 0;
+    const results = [];
+    
+    function processBatch() {
+      const endIndex = Math.min(index + batchSize, array.length);
+      
+      for (let i = index; i < endIndex; i++) {
+        // 处理数组元素
+        results.push(expensiveOperation(array[i]));
+      }
+      
+      index = endIndex;
+      
+      if (index < array.length) {
+        // 使用setImmediate让出控制权
+        setImmediate(processBatch);
+      } else {
+        resolve(results);
+      }
+    }
+    
+    processBatch();
+  });
+}
+
+function expensiveOperation(item) {
+  // 模拟CPU密集型操作
+  let result = 0;
+  for (let i = 0; i < 1000000; i++) {
+    result += Math.sin(item + i);
+  }
+  return result;
+}</code></pre>
+                    </div>
+                    
+                    <h3>使用Worker Threads处理CPU密集型任务</h3>
+                    <div class="code-block relative mt-6">
+                        <button onclick="copyCode(this)" class="copy-button">
+                            <i class="fas fa-copy mr-2"></i>复制代码
+                        </button>
+                        <pre><code class="language-javascript">// worker.js - Worker线程文件
+const { parentPort, workerData } = require('worker_threads');
+
+function fibonacci(n) {
+  if (n < 2) return n;
+  return fibonacci(n - 1) + fibonacci(n - 2);
+}
+
+// 接收主线程的数据
+const result = fibonacci(workerData.number);
+parentPort.postMessage(result);
+
+// main.js - 主文件
+const { Worker, isMainThread, parentPort, workerData } = require('worker_threads');
+const path = require('path');
+
+class WorkerPool {
+  constructor(poolSize, workerScript) {
+    this.poolSize = poolSize;
+    this.workerScript = workerScript;
+    this.workers = [];
+    this.queue = [];
+    
+    this.initWorkers();
+  }
+  
+  initWorkers() {
+    for (let i = 0; i < this.poolSize; i++) {
+      this.createWorker();
+    }
+  }
+  
+  createWorker() {
+    const worker = new Worker(this.workerScript);
+    worker.isAvailable = true;
+    
+    worker.on('message', (result) => {
+      worker.currentResolve(result);
+      worker.isAvailable = true;
+      this.processQueue();
+    });
+    
+    worker.on('error', (error) => {
+      worker.currentReject(error);
+      worker.isAvailable = true;
+      this.processQueue();
+    });
+    
+    this.workers.push(worker);
+  }
+  
+  async execute(data) {
+    return new Promise((resolve, reject) => {
+      this.queue.push({ data, resolve, reject });
+      this.processQueue();
+    });
+  }
+  
+  processQueue() {
+    if (this.queue.length === 0) return;
+    
+    const availableWorker = this.workers.find(w => w.isAvailable);
+    if (!availableWorker) return;
+    
+    const { data, resolve, reject } = this.queue.shift();
+    
+    availableWorker.isAvailable = false;
+    availableWorker.currentResolve = resolve;
+    availableWorker.currentReject = reject;
+    
+    availableWorker.postMessage(data);
+  }
+}
+
+// 使用Worker Pool
+const workerPool = new WorkerPool(4, path.join(__dirname, 'worker.js'));
+
+app.get('/fibonacci/:n', async (req, res) => {
+  const n = parseInt(req.params.n);
+  
+  try {
+    const result = await workerPool.execute({ number: n });
+    res.json({ result });
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});</code></pre>
+                    </div>
+                </section>
+
+                <section id="memory" class="mt-12">
+                    <h2>内存管理与优化</h2>
+                    <p>
+                        良好的内存管理对于Node.js应用的性能和稳定性至关重要。
+                        内存泄漏是生产环境中最常见的问题之一。
+                    </p>
+                    
+                    <h3>内存泄漏检测与预防</h3>
+                    <div class="code-block relative mt-6">
+                        <button onclick="copyCode(this)" class="copy-button">
+                            <i class="fas fa-copy mr-2"></i>复制代码
+                        </button>
+                        <pre><code class="language-javascript">// 内存使用监控
+function monitorMemoryUsage() {
+  const used = process.memoryUsage();
+  console.log('Memory Usage:');
+  for (let key in used) {
+    console.log(`${key}: ${Math.round(used[key] / 1024 / 1024 * 100) / 100} MB`);
+  }
+}
+
+// 定期监控内存使用
+setInterval(monitorMemoryUsage, 30000);
+
+// ❌ 内存泄漏示例：未清理的定时器
+class BadEventEmitter extends EventEmitter {
+  constructor() {
+    super();
+    // 这个定时器永远不会被清理
+    this.timer = setInterval(() => {
+      this.emit('tick');
+    }, 1000);
+  }
+}
+
+// ✅ 正确的做法：提供清理方法
+class GoodEventEmitter extends EventEmitter {
+  constructor() {
+    super();
+    this.timer = setInterval(() => {
+      this.emit('tick');
+    }, 1000);
+  }
+  
+  destroy() {
+    if (this.timer) {
+      clearInterval(this.timer);
+      this.timer = null;
+    }
+    this.removeAllListeners();
+  }
+}
+
+// 流的正确处理
+const fs = require('fs');
+const stream = require('stream');
+
+// ❌ 可能导致内存泄漏
+app.get('/download-bad', (req, res) => {
+  const readStream = fs.createReadStream('large-file.zip');
+  readStream.pipe(res);
+  // 如果连接中断，流可能不会被正确清理
+});
+
+// ✅ 正确的流处理
+app.get('/download-good', (req, res) => {
+  const readStream = fs.createReadStream('large-file.zip');
+  
+  // 监听错误和完成事件
+  readStream.on('error', (err) => {
+    console.error('Read stream error:', err);
+    if (!res.headersSent) {
+      res.status(500).send('Internal Server Error');
+    }
+  });
+  
+  res.on('close', () => {
+    // 连接关闭时清理资源
+    readStream.destroy();
+  });
+  
+  readStream.pipe(res);
+});
+
+// WeakMap用于避免内存泄漏
+const cache = new WeakMap();
+
+class UserSession {
+  constructor(user) {
+    this.user = user;
+    // 使用WeakMap存储临时数据
+    cache.set(this, { 
+      lastActivity: Date.now(),
+      tempData: {}
+    });
+  }
+  
+  getTempData() {
+    return cache.get(this);
+  }
+  
+  updateActivity() {
+    const data = cache.get(this);
+    if (data) {
+      data.lastActivity = Date.now();
+    }
+  }
+}</code></pre>
+                    </div>
+                    
+                    <h3>对象池模式减少GC压力</h3>
+                    <div class="code-block relative mt-6">
+                        <button onclick="copyCode(this)" class="copy-button">
+                            <i class="fas fa-copy mr-2"></i>复制代码
+                        </button>
+                        <pre><code class="language-javascript">// 对象池实现
+class ObjectPool {
+  constructor(createFn, resetFn, maxSize = 100) {
+    this.createFn = createFn;
+    this.resetFn = resetFn;
+    this.maxSize = maxSize;
+    this.pool = [];
+  }
+  
+  acquire() {
+    if (this.pool.length > 0) {
+      return this.pool.pop();
+    }
+    return this.createFn();
+  }
+  
+  release(obj) {
+    if (this.pool.length < this.maxSize) {
+      this.resetFn(obj);
+      this.pool.push(obj);
+    }
+  }
+}
+
+// 使用对象池管理数据库连接对象
+const responsePool = new ObjectPool(
+  () => ({ data: null, status: 200, headers: {} }),
+  (obj) => {
+    obj.data = null;
+    obj.status = 200;
+    obj.headers = {};
+  }
+);
+
+app.get('/api/users', async (req, res) => {
+  const response = responsePool.acquire();
+  
+  try {
+    response.data = await getUsersFromDatabase();
+    response.status = 200;
+    res.status(response.status).json(response.data);
+  } catch (error) {
+    response.status = 500;
+    response.data = { error: error.message };
+    res.status(response.status).json(response.data);
+  } finally {
+    responsePool.release(response);
+  }
+});</code></pre>
+                    </div>
+                </section>
+
+                <section id="database" class="mt-12">
+                    <h2>数据库性能优化</h2>
+                    <p>
+                        数据库通常是应用性能的瓶颈所在。优化数据库访问可以显著提升整体应用性能。
+                    </p>
+                    
+                    <h3>连接池管理</h3>
+                    <div class="code-block relative mt-6">
+                        <button onclick="copyCode(this)" class="copy-button">
+                            <i class="fas fa-copy mr-2"></i>复制代码
+                        </button>
+                        <pre><code class="language-javascript">// MongoDB连接池优化
+const { MongoClient } = require('mongodb');
+
+class DatabaseManager {
+  constructor() {
+    this.client = null;
+    this.db = null;
+  }
+  
+  async connect() {
+    const options = {
+      maxPoolSize: 50,          // 最大连接数
+      minPoolSize: 5,           // 最小连接数
+      maxIdleTimeMS: 30000,     // 最大空闲时间
+      serverSelectionTimeoutMS: 5000,  // 服务器选择超时
+      socketTimeoutMS: 45000,   // Socket超时
+      bufferMaxEntries: 0,      // 禁用缓冲
+      useUnifiedTopology: true
+    };
+    
+    this.client = new MongoClient(process.env.MONGODB_URI, options);
+    await this.client.connect();
+    this.db = this.client.db('myapp');
+    
+    console.log('数据库连接池已建立');
+  }
+  
+  async getUsers(limit = 20, skip = 0) {
+    return this.db.collection('users')
+      .find({})
+      .skip(skip)
+      .limit(limit)
+      .toArray();
+  }
+  
+  async getUserById(id) {
+    return this.db.collection('users').findOne({ _id: id });
+  }
+  
+  async close() {
+    if (this.client) {
+      await this.client.close();
+    }
+  }
+}
+
+// PostgreSQL连接池
+const { Pool } = require('pg');
+
+const pgPool = new Pool({
+  user: process.env.DB_USER,
+  host: process.env.DB_HOST,
+  database: process.env.DB_NAME,
+  password: process.env.DB_PASSWORD,
+  port: process.env.DB_PORT,
+  max: 20,                    // 最大连接数
+  min: 5,                     // 最小连接数
+  idleTimeoutMillis: 30000,   // 空闲超时
+  connectionTimeoutMillis: 2000,  // 连接超时
+});
+
+// 数据库查询优化
+class UserRepository {
+  async getUsersWithPagination(page = 1, limit = 20) {
+    const offset = (page - 1) * limit;
+    
+    // 使用预编译语句提升性能
+    const query = `
+      SELECT id, name, email, created_at 
+      FROM users 
+      WHERE active = true 
+      ORDER BY created_at DESC 
+      LIMIT $1 OFFSET $2
+    `;
+    
+    const { rows } = await pgPool.query(query, [limit, offset]);
+    return rows;
+  }
+  
+  async getUserWithPosts(userId) {
+    // 使用JOIN避免N+1查询问题
+    const query = `
+      SELECT 
+        u.id, u.name, u.email,
+        p.id as post_id, p.title, p.content
+      FROM users u
+      LEFT JOIN posts p ON u.id = p.user_id
+      WHERE u.id = $1
+    `;
+    
+    const { rows } = await pgPool.query(query, [userId]);
+    
+    // 聚合结果
+    if (rows.length === 0) return null;
+    
+    const user = {
+      id: rows[0].id,
+      name: rows[0].name,
+      email: rows[0].email,
+      posts: []
+    };
+    
+    rows.forEach(row => {
+      if (row.post_id) {
+        user.posts.push({
+          id: row.post_id,
+          title: row.title,
+          content: row.content
+        });
+      }
+    });
+    
+    return user;
+  }
+}</code></pre>
+                    </div>
+                    
+                    <h3>查询优化和索引</h3>
+                    <div class="code-block relative mt-6">
+                        <button onclick="copyCode(this)" class="copy-button">
+                            <i class="fas fa-copy mr-2"></i>复制代码
+                        </button>
+                        <pre><code class="language-javascript">// 批量操作优化
+class BatchProcessor {
+  constructor(batchSize = 100) {
+    this.batchSize = batchSize;
+    this.batch = [];
+    this.timer = null;
+  }
+  
+  add(item) {
+    this.batch.push(item);
+    
+    if (this.batch.length >= this.batchSize) {
+      this.flush();
+    } else if (!this.timer) {
+      // 设置延迟处理，确保不会无限等待
+      this.timer = setTimeout(() => this.flush(), 1000);
+    }
+  }
+  
+  async flush() {
+    if (this.batch.length === 0) return;
+    
+    const items = this.batch.splice(0);
+    if (this.timer) {
+      clearTimeout(this.timer);
+      this.timer = null;
+    }
+    
+    try {
+      await this.processBatch(items);
+    } catch (error) {
+      console.error('批量处理失败:', error);
+      // 可能需要重试或记录失败的项目
+    }
+  }
+  
+  async processBatch(items) {
+    // MongoDB批量插入
+    if (items.length > 0) {
+      await this.db.collection('events').insertMany(items, {
+        ordered: false // 允许部分失败
+      });
+    }
+  }
+}
+
+// 使用示例
+const eventProcessor = new BatchProcessor(50);
+
+app.post('/api/events', (req, res) => {
+  const event = {
+    type: req.body.type,
+    data: req.body.data,
+    timestamp: new Date(),
+    userId: req.user.id
+  };
+  
+  eventProcessor.add(event);
+  res.status(202).json({ message: '事件已加入处理队列' });
+});
+
+// 数据库查询缓存
+const QueryCache = new Map();
+
+async function cachedQuery(key, queryFn, ttl = 300000) { // 5分钟TTL
+  const cached = QueryCache.get(key);
+  
+  if (cached && (Date.now() - cached.timestamp) < ttl) {
+    return cached.data;
+  }
+  
+  const data = await queryFn();
+  QueryCache.set(key, {
+    data,
+    timestamp: Date.now()
+  });
+  
+  return data;
+}
+
+// 使用缓存查询
+app.get('/api/popular-posts', async (req, res) => {
+  const cacheKey = 'popular-posts';
+  
+  const posts = await cachedQuery(cacheKey, async () => {
+    return await db.collection('posts')
+      .find({ published: true })
+      .sort({ views: -1 })
+      .limit(10)
+      .toArray();
+  });
+  
+  res.json(posts);
+});</code></pre>
+                    </div>
+                </section>
+
+                <section id="caching" class="mt-12">
+                    <h2>缓存策略优化</h2>
+                    <p>
+                        合理的缓存策略可以大幅减少数据库负载和响应时间。
+                        我们需要根据数据特性选择合适的缓存方案。
+                    </p>
+                    
+                    <div class="code-block relative mt-6">
+                        <button onclick="copyCode(this)" class="copy-button">
+                            <i class="fas fa-copy mr-2"></i>复制代码
+                        </button>
+                        <pre><code class="language-javascript">// Redis缓存管理
+const redis = require('redis');
+
+class CacheManager {
+  constructor() {
+    this.client = redis.createClient({
+      host: process.env.REDIS_HOST,
+      port: process.env.REDIS_PORT,
+      retry_strategy: (options) => {
+        if (options.error && options.error.code === 'ECONNREFUSED') {
+          return new Error('Redis服务器拒绝连接');
+        }
+        if (options.total_retry_time > 1000 * 60 * 60) {
+          return new Error('重试时间耗尽');
+        }
+        if (options.attempt > 10) {
+          return undefined;
+        }
+        return Math.min(options.attempt * 100, 3000);
+      }
+    });
+  }
+  
+  async get(key) {
+    try {
+      const value = await this.client.get(key);
+      return value ? JSON.parse(value) : null;
+    } catch (error) {
+      console.error('缓存读取失败:', error);
+      return null;
+    }
+  }
+  
+  async set(key, value, ttl = 3600) {
+    try {
+      await this.client.setex(key, ttl, JSON.stringify(value));
+    } catch (error) {
+      console.error('缓存写入失败:', error);
+    }
+  }
+  
+  async del(key) {
+    try {
+      await this.client.del(key);
+    } catch (error) {
+      console.error('缓存删除失败:', error);
+    }
+  }
+  
+  // 带降级的缓存策略
+  async getOrSet(key, fetchFn, ttl = 3600) {
+    let cached = await this.get(key);
+    
+    if (cached) {
+      return cached;
+    }
+    
+    try {
+      const data = await fetchFn();
+      await this.set(key, data, ttl);
+      return data;
+    } catch (error) {
+      console.error('数据获取失败:', error);
+      // 如果有过期的缓存数据，返回过期数据
+      const staleKey = `stale:${key}`;
+      const staleData = await this.get(staleKey);
+      if (staleData) {
+        console.log('返回过期缓存数据');
+        return staleData;
+      }
+      throw error;
+    }
+  }
+}
+
+// 多级缓存策略
+class MultiLevelCache {
+  constructor() {
+    this.memoryCache = new Map();
+    this.redisCache = new CacheManager();
+    this.maxMemoryItems = 1000;
+  }
+  
+  async get(key) {
+    // 1. 检查内存缓存
+    if (this.memoryCache.has(key)) {
+      const item = this.memoryCache.get(key);
+      if (Date.now() < item.expires) {
+        return item.value;
+      } else {
+        this.memoryCache.delete(key);
+      }
+    }
+    
+    // 2. 检查Redis缓存
+    const redisValue = await this.redisCache.get(key);
+    if (redisValue) {
+      // 回填到内存缓存
+      this.setMemory(key, redisValue, 300); // 5分钟内存缓存
+      return redisValue;
+    }
+    
+    return null;
+  }
+  
+  async set(key, value, ttl = 3600) {
+    // 同时设置Redis和内存缓存
+    await this.redisCache.set(key, value, ttl);
+    this.setMemory(key, value, Math.min(ttl, 300));
+  }
+  
+  setMemory(key, value, ttl) {
+    // 内存缓存大小限制
+    if (this.memoryCache.size >= this.maxMemoryItems) {
+      const firstKey = this.memoryCache.keys().next().value;
+      this.memoryCache.delete(firstKey);
+    }
+    
+    this.memoryCache.set(key, {
+      value,
+      expires: Date.now() + (ttl * 1000)
+    });
+  }
+}
+
+// 缓存预热和更新策略
+class CacheWarmer {
+  constructor(cache, scheduler) {
+    this.cache = cache;
+    this.scheduler = scheduler;
+    this.warmupTasks = new Map();
+  }
+  
+  // 注册预热任务
+  register(key, fetchFn, interval) {
+    this.warmupTasks.set(key, { fetchFn, interval });
+    
+    // 立即执行一次
+    this.warmup(key);
+    
+    // 设置定期更新
+    setInterval(() => this.warmup(key), interval);
+  }
+  
+  async warmup(key) {
+    const task = this.warmupTasks.get(key);
+    if (!task) return;
+    
+    try {
+      const data = await task.fetchFn();
+      await this.cache.set(key, data);
+      console.log(`缓存预热完成: ${key}`);
+    } catch (error) {
+      console.error(`缓存预热失败: ${key}`, error);
+    }
+  }
+}
+
+// 使用示例
+const cache = new MultiLevelCache();
+const warmer = new CacheWarmer(cache);
+
+// 预热热门数据
+warmer.register('popular-posts', async () => {
+  return await db.collection('posts')
+    .find({ published: true })
+    .sort({ views: -1 })
+    .limit(20)
+    .toArray();
+}, 5 * 60 * 1000); // 每5分钟更新
+
+app.get('/api/posts/popular', async (req, res) => {
+  const cached = await cache.get('popular-posts');
+  
+  if (cached) {
+    res.json(cached);
+  } else {
+    // 缓存未命中，触发预热
+    warmer.warmup('popular-posts');
+    res.status(202).json({ message: '数据正在加载中，请稍后重试' });
+  }
+});</code></pre>
+                    </div>
+                </section>
+
+                <section id="clustering" class="mt-12">
+                    <h2>集群与负载均衡</h2>
+                    <p>
+                        利用多核CPU和集群技术可以大幅提升Node.js应用的性能和可扩展性。
+                    </p>
+                    
+                    <div class="code-block relative mt-6">
+                        <button onclick="copyCode(this)" class="copy-button">
+                            <i class="fas fa-copy mr-2"></i>复制代码
+                        </button>
+                        <pre><code class="language-javascript">// cluster.js - 集群管理
+const cluster = require('cluster');
+const os = require('os');
+const numCPUs = os.cpus().length;
+
+if (cluster.isMaster) {
+  console.log(`主进程 ${process.pid} 正在运行`);
+  
+  // 创建工作进程
+  for (let i = 0; i < numCPUs; i++) {
+    cluster.fork();
+  }
+  
+  // 监听工作进程退出
+  cluster.on('exit', (worker, code, signal) => {
+    console.log(`工作进程 ${worker.process.pid} 已退出`);
+    console.log('启动新的工作进程...');
+    cluster.fork();
+  });
+  
+  // 优雅关闭
+  process.on('SIGTERM', () => {
+    console.log('正在关闭所有工作进程...');
+    
+    for (const id in cluster.workers) {
+      cluster.workers[id].kill();
+    }
+  });
+  
+} else {
+  // 工作进程运行应用
+  require('./app.js');
+  console.log(`工作进程 ${process.pid} 已启动`);
+}
+
+// PM2配置 - ecosystem.config.js
+module.exports = {
+  apps: [{
+    name: 'my-app',
+    script: './app.js',
+    instances: 'max',        // 使用所有CPU核心
+    exec_mode: 'cluster',    // 集群模式
+    watch: false,           // 生产环境不要开启watch
+    max_memory_restart: '1G', // 内存限制重启
+    node_args: '--max-old-space-size=2048',
+    env: {
+      NODE_ENV: 'production',
+      PORT: 3000
+    },
+    error_file: './logs/err.log',
+    out_file: './logs/out.log',
+    log_file: './logs/combined.log',
+    time: true
+  }]
+};
+
+// 负载均衡健康检查
+app.get('/health', (req, res) => {
+  const healthCheck = {
+    uptime: process.uptime(),
+    message: 'OK',
+    timestamp: Date.now(),
+    pid: process.pid,
+    memory: process.memoryUsage(),
+    cpu: process.cpuUsage()
+  };
+  
+  res.status(200).json(healthCheck);
+});
+
+// 优雅关闭处理
+function gracefulShutdown() {
+  console.log('开始优雅关闭...');
+  
+  server.close(() => {
+    console.log('HTTP服务器已关闭');
+    
+    // 关闭数据库连接
+    if (db) {
+      db.close(() => {
+        console.log('数据库连接已关闭');
+        process.exit(0);
+      });
+    } else {
+      process.exit(0);
+    }
+  });
+  
+  // 强制退出倒计时
+  setTimeout(() => {
+    console.error('强制退出应用');
+    process.exit(1);
+  }, 10000);
+}
+
+process.on('SIGTERM', gracefulShutdown);
+process.on('SIGINT', gracefulShutdown);</code></pre>
+                    </div>
+                </section>
+
+                <section id="monitoring" class="mt-12">
+                    <h2>监控与调试</h2>
+                    <p>
+                        持续的性能监控是确保应用在生产环境中稳定运行的关键。
+                        我们需要建立完善的监控和告警机制。
+                    </p>
+                    
+                    <div class="code-block relative mt-6">
+                        <button onclick="copyCode(this)" class="copy-button">
+                            <i class="fas fa-copy mr-2"></i>复制代码
+                        </button>
+                        <pre><code class="language-javascript">// 性能监控中间件
+const prometheus = require('prom-client');
+
+// 创建指标
+const httpRequestDuration = new prometheus.Histogram({
+  name: 'http_request_duration_seconds',
+  help: 'Duration of HTTP requests in seconds',
+  labelNames: ['method', 'route', 'status'],
+  buckets: [0.1, 0.5, 1, 2, 5]
+});
+
+const httpRequestsTotal = new prometheus.Counter({
+  name: 'http_requests_total',
+  help: 'Total number of HTTP requests',
+  labelNames: ['method', 'route', 'status']
+});
+
+const memoryUsage = new prometheus.Gauge({
+  name: 'nodejs_memory_usage_bytes',
+  help: 'Memory usage in bytes',
+  labelNames: ['type']
+});
+
+// 监控中间件
+function monitoringMiddleware(req, res, next) {
+  const start = Date.now();
+  
+  res.on('finish', () => {
+    const duration = (Date.now() - start) / 1000;
+    const route = req.route ? req.route.path : req.path;
+    
+    httpRequestDuration
+      .labels(req.method, route, res.statusCode)
+      .observe(duration);
+      
+    httpRequestsTotal
+      .labels(req.method, route, res.statusCode)
+      .inc();
+  });
+  
+  next();
+}
+
+app.use(monitoringMiddleware);
+
+// 内存监控
+setInterval(() => {
+  const memUsage = process.memoryUsage();
+  memoryUsage.labels('rss').set(memUsage.rss);
+  memoryUsage.labels('heapUsed').set(memUsage.heapUsed);
+  memoryUsage.labels('heapTotal').set(memUsage.heapTotal);
+  memoryUsage.labels('external').set(memUsage.external);
+}, 10000);
+
+// 暴露指标端点
+app.get('/metrics', (req, res) => {
+  res.set('Content-Type', prometheus.register.contentType);
+  res.end(prometheus.register.metrics());
+});
+
+// 自定义日志记录器
+class Logger {
+  constructor() {
+    this.logLevels = {
+      error: 0,
+      warn: 1,
+      info: 2,
+      debug: 3
+    };
+    this.currentLevel = this.logLevels[process.env.LOG_LEVEL || 'info'];
+  }
+  
+  log(level, message, meta = {}) {
+    if (this.logLevels[level] <= this.currentLevel) {
+      const logEntry = {
+        timestamp: new Date().toISOString(),
+        level: level.toUpperCase(),
+        message,
+        pid: process.pid,
+        ...meta
+      };
+      
+      console.log(JSON.stringify(logEntry));
+      
+      // 发送到日志聚合服务
+      if (level === 'error') {
+        this.sendToErrorTracking(logEntry);
+      }
+    }
+  }
+  
+  error(message, meta) { this.log('error', message, meta); }
+  warn(message, meta) { this.log('warn', message, meta); }
+  info(message, meta) { this.log('info', message, meta); }
+  debug(message, meta) { this.log('debug', message, meta); }
+  
+  async sendToErrorTracking(logEntry) {
+    // 发送到Sentry或其他错误跟踪服务
+    try {
+      // await sentry.captureException(logEntry);
+    } catch (error) {
+      console.error('发送错误信息失败:', error);
+    }
+  }
+}
+
+const logger = new Logger();
+
+// 性能告警系统
+class AlertManager {
+  constructor() {
+    this.thresholds = {
+      memoryUsage: 0.8,      // 80%内存使用率
+      responseTime: 2000,     // 2秒响应时间
+      errorRate: 0.05        // 5%错误率
+    };
+    this.alertCooldown = new Map();
+  }
+  
+  checkMemoryUsage() {
+    const memUsage = process.memoryUsage();
+    const totalMemory = os.totalmem();
+    const usageRatio = memUsage.rss / totalMemory;
+    
+    if (usageRatio > this.thresholds.memoryUsage) {
+      this.sendAlert('memory', `内存使用率过高: ${(usageRatio * 100).toFixed(2)}%`);
+    }
+  }
+  
+  checkResponseTime(duration, route) {
+    if (duration > this.thresholds.responseTime) {
+      this.sendAlert('response_time', `响应时间过长: ${route} - ${duration}ms`);
+    }
+  }
+  
+  sendAlert(type, message) {
+    const alertKey = `${type}-${Date.now() - (Date.now() % 300000)}`; // 5分钟去重
+    
+    if (this.alertCooldown.has(alertKey)) {
+      return;
+    }
+    
+    this.alertCooldown.set(alertKey, true);
+    setTimeout(() => this.alertCooldown.delete(alertKey), 300000);
+    
+    logger.error('性能告警', { type, message });
+    
+    // 发送到告警系统（钉钉、微信等）
+    this.sendToAlertSystem(type, message);
+  }
+  
+  async sendToAlertSystem(type, message) {
+    // 实现告警发送逻辑
+    console.log(`🚨 告警: [${type}] ${message}`);
+  }
+}
+
+const alertManager = new AlertManager();
+
+// 定期检查系统状态
+setInterval(() => {
+  alertManager.checkMemoryUsage();
+}, 30000);
+
+module.exports = { logger, alertManager };</code></pre>
+                    </div>
+                </section>
+
+                <div class="mt-12 pt-8 border-t border-gray-600">
+                    <div class="bg-green-900/20 border-l-4 border-green-500 p-4 rounded-r-lg">
+                        <h3 class="text-green-400 font-semibold mb-2">
+                            <i class="fas fa-lightbulb mr-2"></i>性能优化总结
+                        </h3>
+                        <ul class="list-disc pl-6 space-y-2">
+                            <li>合理使用性能分析工具识别瓶颈</li>
+                            <li>避免阻塞事件循环，善用Worker Threads</li>
+                            <li>实施有效的内存管理策略</li>
+                            <li>优化数据库查询和连接池配置</li>
+                            <li>设计多级缓存架构</li>
+                            <li>利用集群和负载均衡提升并发能力</li>
+                            <li>建立完善的监控和告警机制</li>
+                        </ul>
+                    </div>
+                </div>
+            </article>
+        </main>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        // 与blog-react-hooks.html相同的JavaScript代码
+        // Progress bar, TOC, copy functions等
+        
+        window.addEventListener('scroll', function() {
+            const winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+            const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            const scrolled = (winScroll / height);
+            document.getElementById('progress-bar').style.transform = `scaleX(${scrolled})`;
+        });
+
+        function copyCode(button) {
+            const codeBlock = button.nextElementSibling.querySelector('code');
+            const code = codeBlock.textContent;
+            
+            navigator.clipboard.writeText(code).then(() => {
+                button.innerHTML = '<i class="fas fa-check mr-2"></i>已复制!';
+                button.style.background = '#10b981';
+                
+                setTimeout(() => {
+                    button.innerHTML = '<i class="fas fa-copy mr-2"></i>复制代码';
+                    button.style.background = '';
+                }, 2000);
+            }).catch(err => {
+                console.error('复制失败:', err);
+            });
+        }
+    </script>
+</body>
+</html>

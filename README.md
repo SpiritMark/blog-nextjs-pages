@@ -1,23 +1,18 @@
-# NextJS TypeScript Ant Design Redux Storybook Starter
+# CodeGeek - 炫酷程序员博客
 
-前微软研发工程师打造的现代化NextJS全栈项目模板。8年开发经验沉淀，集成TypeScript、Ant Design、Redux、Storybook等最新技术栈，分享有趣的开源项目和编程相关的知识。
+一个使用HTML和Tailwind CSS构建的现代化程序员博客网站，具有炫酷的动画效果和响应式设计。
 
 ## ✨ 特性
 
-- ⚡ **NextJS 14**: 使用最新的App Router和服务端组件，8年实战经验优化
-- 🔷 **TypeScript**: 完整的类型安全支持，微软技术栈深度应用
-- 🎨 **Ant Design**: 企业级UI组件库，专业界面设计
-- 🔄 **Redux Toolkit**: 现代化的状态管理解决方案
-- 📚 **Storybook**: 组件开发和文档，提升开发效率
-- 🌊 **Tailwind CSS**: 原子化CSS框架，快速响应式设计
+- 🎨 **现代化设计**: 使用Tailwind CSS构建的美观界面
 - 🌙 **双主题切换**: CodeGeek主题 ⇄ 程序员晓刘霓虹主题
-- 👤 **个性化头像**: 使用自定义头像，统一应用到所有头像相关的地方
-- 📱 **响应式设计**: 完美适配桌面端和移动端
-- ⚡ **性能优化**: SSR/SSG、代码分割、图片优化
-- 🔍 **SEO友好**: 完整的SEO优化和元数据
-- 🧪 **测试支持**: Jest + Testing Library
-- 📝 **完整博客系统**: 文章列表、详情、评论功能
-- 🎯 **开发体验**: ESLint、Prettier、热重载
+- 📱 **响应式布局**: 完美适配桌面端和移动端
+- ⚡ **动画效果**: 丰富的CSS动画和交互效果
+- 🔧 **技术展示**: 展示各种编程技术和项目
+- 📝 **博客系统**: 完整的博客文章展示和阅读体验
+- 🎯 **性能优化**: 轻量级，加载速度快
+- 🔍 **SEO友好**: 良好的搜索引擎优化
+- 💾 **主题记忆**: 自动保存用户的主题选择
 
 ## 🚀 快速开始
 
@@ -27,64 +22,24 @@
    cd nextjs-ts-antd-redux-storybook-starter
    ```
 
-2. **安装依赖**
-   ```bash
-   npm install
-   # 或者
-   yarn install
-   # 或者
-   pnpm install
-   ```
+2. **打开主页**
+   - 在浏览器中打开 `index.html` 文件
+   - 或者使用Live Server扩展在VS Code中运行
 
-3. **启动开发服务器**
-   ```bash
-   npm run dev
-   # 或者
-   yarn dev
-   # 或者
-   pnpm dev
-   ```
-
-4. **打开浏览器**
-   访问 [http://localhost:3000](http://localhost:3000) 查看应用
-
-5. **启动Storybook（可选）**
-   ```bash
-   npm run storybook
-   ```
-   访问 [http://localhost:6006](http://localhost:6006) 查看组件文档
+3. **体验主题切换**
+   - 点击导航栏右侧的"🎨 晓刘主题"按钮切换主题
+   - 或使用键盘快捷键 `Ctrl/Cmd + K` 快速切换
+   - 移动端可在汉堡菜单中找到主题切换选项
 
 ## 📁 项目结构
 
 ```
-├── src/
-│   ├── app/                    # NextJS App Router页面
-│   │   ├── layout.tsx         # 根布局
-│   │   ├── page.tsx           # 主页
-│   │   ├── globals.css        # 全局样式
-│   │   └── blog/              # 博客页面
-│   │       ├── page.tsx       # 博客列表
-│   │       └── [slug]/        # 博客详情
-│   ├── components/            # React组件
-│   │   ├── Navigation.tsx     # 导航栏
-│   │   ├── HeroSection.tsx    # 首页英雄区域
-│   │   ├── BlogSection.tsx    # 博客区域
-│   │   └── ...               # 其他组件
-│   ├── store/                 # Redux状态管理
-│   │   ├── index.ts          # Store配置
-│   │   ├── rootReducers.ts   # 根Reducer
-│   │   └── user/             # 用户模块
-│   ├── api/                   # API接口
-│   ├── utils/                 # 工具函数
-│   ├── types/                 # TypeScript类型定义
-│   └── styles/                # 样式文件
-├── public/                    # 静态资源
-├── .storybook/               # Storybook配置
-├── package.json              # 依赖配置
-├── tsconfig.json             # TypeScript配置
-├── next.config.js            # NextJS配置
-├── tailwind.config.js        # Tailwind CSS配置
-└── README.md                 # 项目说明
+├── index.html              # 主页
+├── script.js              # 交互功能和动画
+├── blog-react-hooks.html  # React Hooks博客文章
+├── blog-nodejs-performance.html  # Node.js性能优化文章
+├── blog-ai-coding.html    # AI编程文章
+└── README.md              # 项目说明
 ```
 
 ## 🎨 设计特色
