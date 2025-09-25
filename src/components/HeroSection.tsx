@@ -20,6 +20,8 @@ export function HeroSection() {
   }, [theme]);
 
   const scrollToSection = (id: string) => {
+    if (typeof window === 'undefined') return;
+    
     const element = document.getElementById(id);
     if (element) {
       const offsetTop = element.offsetTop - 80;

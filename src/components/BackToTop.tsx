@@ -6,6 +6,8 @@ export function BackToTop() {
   const [isVisible, setIsVisible] = useState(false);
 
   useEffect(() => {
+    if (typeof window === 'undefined') return;
+    
     const handleScroll = () => {
       setIsVisible(window.scrollY > 300);
     };
@@ -15,6 +17,8 @@ export function BackToTop() {
   }, []);
 
   const scrollToTop = () => {
+    if (typeof window === 'undefined') return;
+    
     window.scrollTo({
       top: 0,
       behavior: 'smooth'

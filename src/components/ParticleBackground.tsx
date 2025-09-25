@@ -4,6 +4,8 @@ import React, { useEffect } from 'react';
 
 export function ParticleBackground() {
   useEffect(() => {
+    if (typeof window === 'undefined') return;
+    
     const createParticle = () => {
       const particle = document.createElement('div');
       particle.className = 'fixed w-1 h-1 bg-primary rounded-full opacity-50 pointer-events-none z-0';

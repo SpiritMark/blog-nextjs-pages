@@ -10,6 +10,8 @@ export function Navigation() {
   const { theme, toggleTheme, isLoading } = useTheme();
 
   useEffect(() => {
+    if (typeof window === 'undefined') return;
+    
     const handleScroll = () => {
       setIsScrolled(window.scrollY > 100);
     };
@@ -19,6 +21,8 @@ export function Navigation() {
   }, []);
 
   const scrollToSection = (id: string) => {
+    if (typeof window === 'undefined') return;
+    
     const element = document.getElementById(id);
     if (element) {
       const offsetTop = element.offsetTop - 80;

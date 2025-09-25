@@ -4,6 +4,8 @@ import React, { useEffect } from 'react';
 
 export function CursorEffect() {
   useEffect(() => {
+    if (typeof window === 'undefined') return;
+    
     const cursor = document.createElement('div');
     cursor.className = 'fixed w-4 h-4 bg-primary rounded-full opacity-50 pointer-events-none z-50 mix-blend-difference';
     cursor.style.transform = 'translate(-50%, -50%)';

@@ -48,7 +48,9 @@ export function BlogSection() {
 
   const openBlogPost = (postId: string) => {
     // 这里可以路由到博客详情页
-    window.open(`/blog/${postId}`, '_blank');
+    if (typeof window !== 'undefined') {
+      window.open(`/blog/${postId}`, '_blank');
+    }
   };
 
   return (

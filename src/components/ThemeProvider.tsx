@@ -30,15 +30,18 @@ export function ThemeProvider({ children }: ThemeProviderProps) {
   const [mounted, setMounted] = useState(false);
 
   const applyTheme = (newTheme: Theme) => {
-    const html = document.documentElement;
-    const body = document.body;
-    
-    if (newTheme === 'xiaoliu') {
-      html.classList.add('xiaoliu-theme');
-      body.classList.add('xiaoliu-theme');
-    } else {
-      html.classList.remove('xiaoliu-theme');
-      body.classList.remove('xiaoliu-theme');
+    // 确保只在客户端运行
+    if (typeof window !== 'undefined') {
+      const html = document.documentElement;
+      const body = document.body;
+      
+      if (newTheme === 'xiaoliu') {
+        html.classList.add('xiaoliu-theme');
+        body.classList.add('xiaoliu-theme');
+      } else {
+        html.classList.remove('xiaoliu-theme');
+        body.classList.remove('xiaoliu-theme');
+      }
     }
   };
 
@@ -46,11 +49,13 @@ export function ThemeProvider({ children }: ThemeProviderProps) {
     // 标记组件已挂载
     setMounted(true);
     
-    // 从localStorage读取保存的主题
-    const savedTheme = localStorage.getItem('theme') as Theme;
-    if (savedTheme && (savedTheme === 'codegeek' || savedTheme === 'xiaoliu')) {
-      setTheme(savedTheme);
-      applyTheme(savedTheme);
+    // 从localStorage读取保存的主题，确保只在客户端运行
+    if (typeof window !== 'undefined') {
+      const savedTheme = localStorage.getItem('theme') as Theme;
+      if (savedTheme && (savedTheme === 'codegeek' || savedTheme === 'xiaoliu')) {
+        setTheme(savedTheme);
+        applyTheme(savedTheme);
+      }
     }
   }, []);
 
@@ -66,8 +71,10 @@ export function ThemeProvider({ children }: ThemeProviderProps) {
     setTheme(newTheme);
     applyTheme(newTheme);
     
-    // 保存到localStorage
-    localStorage.setItem('theme', newTheme);
+    // 保存到localStorage，确保只在客户端运行
+    if (typeof window !== 'undefined') {
+      localStorage.setItem('theme', newTheme);
+    }
     
     // 延迟结束loading
     setTimeout(() => {
