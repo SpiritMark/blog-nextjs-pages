@@ -1,24 +1,35 @@
-module.exports = {
-  moduleFileExtensions: ['ts', 'tsx', 'js', 'json'],
-  testPathIgnorePatterns: ['<rootDir>/dist/', '<rootDir>/node_modules/', '<rootDir>/.next/'],
-  moduleNameMapper: {
-    '\\.(css|less)$': 'identity-obj-proxy',
-    '^config(.*)$': '<rootDir>/config$1',
-    '^src(.*)$': '<rootDir>/src$1',
-    '^server(.*)$': '<rootDir>/server$1',
-    '^pages(.*)$': '<rootDir>/pages$1',
+const nextJest = require('next/jest')
+
+const createJestConfig = nextJest({
+  // Provide the path to your Next.js app to load next.config.js and .env files
+  dir: './',
+})
+
+// Add any custom config to be passed to Jest
+const customJestConfig = {
+  setupFilesAfterEnv: ['<rootDir>/jest.setup.js'],
+  moduleNameMapping: {
+    // Handle module aliases (this will be automatically configured for you based on your tsconfig.json paths)
+    '^@/(.*)$': '<rootDir>/src/$1',
   },
-  transform: {
-    '^.+\\.stories\\.[tj]sx?$': '@storybook/addon-storyshots/injectFileName',
-    '^.+\\.[tj]sx?$': 'babel-jest',
-  },
+  testEnvironment: 'jest-environment-jsdom',
   collectCoverageFrom: [
-    './{src,server}/**/*.{ts,tsx,js,jsx}',
-    '!**/node_modules/**',
-    '!**/dist/**',
-    '!**/coverage/**',
-    '!**/*.stories.{ts,tsx,js,jsx}',
-    '!**/{config,constants,styles,types,__fixtures__}/**',
+    'src/**/*.{js,jsx,ts,tsx}',
+    '!src/**/*.d.ts',
+    '!src/**/*.stories.{js,jsx,ts,tsx}',
   ],
-  watchPathIgnorePatterns: ['dist'],
+  testPathIgnorePatterns: [
+    '<rootDir>/.next/',
+    '<rootDir>/node_modules/',
+  ],
+  transform: {
+    '^.+\\.(js|jsx|ts|tsx)$': ['babel-jest', { presets: ['next/babel'] }],
+  },
+  transformIgnorePatterns: [
+    '/node_modules/',
+    '^.+\\.module\\.(css|sass|scss)$',
+  ],
 }
+
+// createJestConfig is exported this way to ensure that next/jest can load the Next.js config which is async
+module.exports = createJestConfig(customJestConfig)

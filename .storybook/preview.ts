@@ -1,11 +1,29 @@
-import { withNextRouter } from 'storybook-addon-next-router'
+import type { Preview } from '@storybook/react';
+import '../src/app/globals.css';
 
-import 'src/i18n'
-import './storybook.css'
-import 'antd/dist/antd.css'
+const preview: Preview = {
+  parameters: {
+    actions: { argTypesRegex: '^on[A-Z].*' },
+    controls: {
+      matchers: {
+        color: /(background|color)$/i,
+        date: /Date$/,
+      },
+    },
+    backgrounds: {
+      default: 'dark',
+      values: [
+        {
+          name: 'dark',
+          value: '#0f172a',
+        },
+        {
+          name: 'light',
+          value: '#ffffff',
+        },
+      ],
+    },
+  },
+};
 
-export const decorators = [withNextRouter()]
-
-export const parameters = {
-  actions: { argTypesRegex: '^on[A-Z].*' },
-}
+export default preview;
